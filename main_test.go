@@ -197,7 +197,10 @@ func TestGenerateValidation(t *testing.T) {
 		{"empty list", func(_ *plugin.GenerateRequest, q *plugin.Query) { q.Comments[0] = " paginate: " }, "empty paginate field list"},
 		{"invalid field", func(_ *plugin.GenerateRequest, q *plugin.Query) { q.Comments[0] = " paginate: Price" }, `invalid column name "Price"`},
 		{"invalid tie-breaker", func(_ *plugin.GenerateRequest, q *plugin.Query) { q.Comments[0] = " paginate: price by ID" }, `tie-breaker: invalid column name "ID"`},
-		{"single column", func(_ *plugin.GenerateRequest, q *plugin.Query) { q.Columns = q.Columns[:1]; q.Comments[0] = " paginate: id" }, "at least two result columns"},
+		{"single column", func(_ *plugin.GenerateRequest, q *plugin.Query) {
+			q.Columns = q.Columns[:1]
+			q.Comments[0] = " paginate: id"
+		}, "at least two result columns"},
 		{"one query", func(_ *plugin.GenerateRequest, q *plugin.Query) { q.Cmd = ":one" }, "requires a :many query"},
 		{"missing package", func(req *plugin.GenerateRequest, _ *plugin.Query) { req.PluginOptions = []byte(`{}`) }, "missing package option"},
 		{"invalid package", func(req *plugin.GenerateRequest, _ *plugin.Query) { req.PluginOptions = []byte(`{"package":"1gen"}`) }, "format paginate_gen.go"},
