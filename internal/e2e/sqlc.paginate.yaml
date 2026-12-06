@@ -1,0 +1,15 @@
+version: "2"
+plugins:
+  - name: paginate
+    process:
+      cmd: sqlc-gen-paginate
+    env: [PATH]
+sql:
+  - engine: postgresql
+    schema: schema.sql
+    queries: queries/
+    codegen:
+      - plugin: paginate
+        out: "."
+        options:
+          package: e2e
