@@ -2,7 +2,10 @@ module github.com/rum-go-framework/sqlc-gen-paginate
 
 go 1.25.0
 
-require github.com/sqlc-dev/plugin-sdk-go v1.23.0
+require (
+	github.com/jinzhu/inflection v1.0.0
+	github.com/sqlc-dev/plugin-sdk-go v1.23.0
+)
 
 require (
 	github.com/golang/protobuf v1.5.3 // indirect
