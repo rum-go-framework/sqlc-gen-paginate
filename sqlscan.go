@@ -9,11 +9,12 @@ import (
 	"strings"
 )
 
+// sqlc reports sqlc.narg inside a cast as an unnamed parameter, so nullability
+// alone decides between sqlc.arg and sqlc.narg.
 type queryParam struct {
-	number       int
-	columnName   string
-	isNamedParam bool
-	notNull      bool
+	number     int
+	columnName string
+	notNull    bool
 }
 
 type paramName struct {
@@ -40,7 +41,7 @@ func assignParamNames(params []queryParam) (map[int]paramName, error) {
 			name = base + "_" + strconv.Itoa(suffix)
 		}
 		used[name] = true
-		names[param.number] = paramName{name: name, nullable: param.isNamedParam && !param.notNull}
+		names[param.number] = paramName{name: name, nullable: !param.notNull}
 	}
 	return names, nil
 }

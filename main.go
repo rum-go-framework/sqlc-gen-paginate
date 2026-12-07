@@ -163,10 +163,9 @@ func buildPaginationQuery(query *plugin.Query, annotation string) (paginationQue
 	for _, param := range query.GetParams() {
 		column := param.GetColumn()
 		params = append(params, queryParam{
-			number:       int(param.GetNumber()),
-			columnName:   column.GetName(),
-			isNamedParam: column.GetIsNamedParam(),
-			notNull:      column.GetNotNull(),
+			number:     int(param.GetNumber()),
+			columnName: column.GetName(),
+			notNull:    column.GetNotNull(),
 		})
 	}
 	names, err := assignParamNames(params)

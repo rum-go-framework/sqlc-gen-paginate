@@ -245,6 +245,10 @@ sqlc cannot resolve CTEs declared inside a subquery.
 - Nullable sort columns and tie-breakers are rejected because a comparison
   involving NULL can skip rows.
 - Array columns cannot be sort columns or tie-breakers.
+- Cursor parameters are cast to the type sqlc reports for the column. For
+  computed columns sqlc can be wrong (it types `sum(numeric)` as `bigint`),
+  which would truncate the cursor key: cast computed sort columns explicitly,
+  e.g. `sum(total)::numeric AS spent`.
 - Single-column queries are rejected because sqlc returns a scalar and the
   dispatcher needs a row with named fields.
 - Wrapping a `GROUP BY` or `UNION` keeps the pagination correct, but the
@@ -306,3 +310,14 @@ Use `just test` for Go tests. `just test-integration` needs Docker and the
 `bin/sqlc-gen-paginate.wasm` and prints its checksum. `just check-wasm` uses
 sqlc v1.30.0 to regenerate the e2e outputs in a temporary directory and
 compare them with the committed files.
+
+### Regression cases
+
+Add a directory under `testdata/cases/` with `schema.sql` and `query.sql`.
+For a successful case, run `just update-cases` and review the generated
+`paginate_gen.sql` and `paginate_gen.go` goldens. For a rejected query, put
+the expected error substring in `error.txt`. Run the cases with
+`just test-cases` using sqlc v1.30.0. With `TEST_DATABASE_URL` set, the runner
+also prepares the generated statements in PostgreSQL. A `noprepare` file
+records why a case skips that check. A `known_bug.txt` file records why a
+case is skipped while its expected output stays available for a future fix.

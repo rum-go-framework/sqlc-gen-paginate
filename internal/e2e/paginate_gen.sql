@@ -50,21 +50,21 @@ SELECT count(*) FROM (SELECT id, shop_id, name, price, created_at, note FROM pro
 -- name: ListProductSummariesByPriceAsc :many
 SELECT * FROM (SELECT id, name, price FROM products
 WHERE shop_id = sqlc.arg(shop_id)
-  AND (sqlc.arg(min_price)::numeric IS NULL OR price >= sqlc.arg(min_price))) p
+  AND (sqlc.narg(min_price)::numeric IS NULL OR price >= sqlc.narg(min_price))) p
 ORDER BY p.price, p.id
 LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
 
 -- name: ListProductSummariesByPriceDesc :many
 SELECT * FROM (SELECT id, name, price FROM products
 WHERE shop_id = sqlc.arg(shop_id)
-  AND (sqlc.arg(min_price)::numeric IS NULL OR price >= sqlc.arg(min_price))) p
+  AND (sqlc.narg(min_price)::numeric IS NULL OR price >= sqlc.narg(min_price))) p
 ORDER BY p.price DESC, p.id DESC
 LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
 
 -- name: ListProductSummariesByPriceAscSeek :many
 SELECT * FROM (SELECT id, name, price FROM products
 WHERE shop_id = sqlc.arg(shop_id)
-  AND (sqlc.arg(min_price)::numeric IS NULL OR price >= sqlc.arg(min_price))) p
+  AND (sqlc.narg(min_price)::numeric IS NULL OR price >= sqlc.narg(min_price))) p
 WHERE (p.price, p.id) > (sqlc.arg(page_key_price)::numeric, sqlc.arg(page_key_id)::bigint)
 ORDER BY p.price, p.id
 LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
@@ -72,7 +72,7 @@ LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
 -- name: ListProductSummariesByPriceDescSeek :many
 SELECT * FROM (SELECT id, name, price FROM products
 WHERE shop_id = sqlc.arg(shop_id)
-  AND (sqlc.arg(min_price)::numeric IS NULL OR price >= sqlc.arg(min_price))) p
+  AND (sqlc.narg(min_price)::numeric IS NULL OR price >= sqlc.narg(min_price))) p
 WHERE (p.price, p.id) < (sqlc.arg(page_key_price)::numeric, sqlc.arg(page_key_id)::bigint)
 ORDER BY p.price DESC, p.id DESC
 LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
@@ -80,7 +80,7 @@ LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
 -- name: ListProductSummariesCount :one
 SELECT count(*) FROM (SELECT id, name, price FROM products
 WHERE shop_id = sqlc.arg(shop_id)
-  AND (sqlc.arg(min_price)::numeric IS NULL OR price >= sqlc.arg(min_price)) LIMIT sqlc.arg(page_cap)) p;
+  AND (sqlc.narg(min_price)::numeric IS NULL OR price >= sqlc.narg(min_price)) LIMIT sqlc.arg(page_cap)) p;
 
 -- name: ListAllProductsByCreatedAtAsc :many
 SELECT * FROM (SELECT id, shop_id, name, price, created_at, note FROM products) p

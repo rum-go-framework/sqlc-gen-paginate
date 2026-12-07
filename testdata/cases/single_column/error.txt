@@ -1,0 +1,1 @@
+pagination requires at least two result columns

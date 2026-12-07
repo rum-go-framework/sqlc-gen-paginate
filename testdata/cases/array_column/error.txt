@@ -1,0 +1,1 @@
+column "tags" is an array

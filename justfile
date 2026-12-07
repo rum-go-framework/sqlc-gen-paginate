@@ -47,6 +47,12 @@ generate-e2e: build
 test:
     go test ./...
 
+test-cases:
+    go test -run TestCases ./...
+
+update-cases:
+    go test -run TestCases -update .
+
 test-integration:
     #!/usr/bin/env bash
     set -euo pipefail

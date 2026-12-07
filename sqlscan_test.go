@@ -62,10 +62,10 @@ func TestAssignParamNames(t *testing.T) {
 		{
 			name: "duplicates in number order",
 			params: []queryParam{
-				{number: 4, columnName: "shop_id"},
-				{number: 2, columnName: "shop_id"},
-				{number: 3, columnName: "shop_id_3"},
-				{number: 1, columnName: "shop_id"},
+				{number: 4, columnName: "shop_id", notNull: true},
+				{number: 2, columnName: "shop_id", notNull: true},
+				{number: 3, columnName: "shop_id_3", notNull: true},
+				{number: 1, columnName: "shop_id", notNull: true},
 			},
 			want: map[int]paramName{
 				1: {name: "shop_id"},
@@ -78,11 +78,11 @@ func TestAssignParamNames(t *testing.T) {
 			name: "fallback and nullability",
 			params: []queryParam{
 				{number: 1},
-				{number: 2, columnName: "arg_1", isNamedParam: true},
-				{number: 3, columnName: "name", isNamedParam: true, notNull: true},
+				{number: 2, columnName: "arg_1"},
+				{number: 3, columnName: "name", notNull: true},
 			},
 			want: map[int]paramName{
-				1: {name: "arg_1"},
+				1: {name: "arg_1", nullable: true},
 				2: {name: "arg_1_2", nullable: true},
 				3: {name: "name"},
 			},
