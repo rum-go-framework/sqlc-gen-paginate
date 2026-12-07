@@ -21,8 +21,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rum-go-framework/db v0.1.0 h1:sqbgBzPVvJU3BK4aVC01H/yyhHrrT005eD4lXtsns88=
 github.com/rum-go-framework/db v0.1.0/go.mod h1:+aTGgKa+VKrdYZfx5Uxmio0aJi80cb5r7bn0O0gmF6Q=
-github.com/rum-go-framework/page v0.0.0-20261206234121-177e707b17bc h1:oP4CrRiFF1nzfabE8wGoEO+Nu27Xj7VpoR+NESxqTzY=
-github.com/rum-go-framework/page v0.0.0-20261206234121-177e707b17bc/go.mod h1:+8bDaNBm93Gs0cDOCENu8H1pP2Oi5/U2KERYa7sR06g=
+github.com/rum-go-framework/page v0.1.0 h1:06Z0dIUA5UQHlILQqkAZpG5Ul+lYQbjP9ur72j3nGaA=
+github.com/rum-go-framework/page v0.1.0/go.mod h1:+8bDaNBm93Gs0cDOCENu8H1pP2Oi5/U2KERYa7sR06g=
 github.com/sqlc-dev/plugin-sdk-go v1.23.0 h1:iSeJhnXPlbDXlbzUEebw/DxsGzE9rdDJArl8Hvt0RMM=
 github.com/sqlc-dev/plugin-sdk-go v1.23.0/go.mod h1:I1r4THOfyETD+LI2gogN2LX8wCjwUZrgy/NU4In3llA=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=

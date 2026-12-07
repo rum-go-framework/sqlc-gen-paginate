@@ -6,7 +6,7 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jinzhu/inflection v1.0.0
 	github.com/rum-go-framework/db v0.1.0
-	github.com/rum-go-framework/page v0.0.0-20261206234121-177e707b17bc
+	github.com/rum-go-framework/page v0.1.0
 	github.com/sqlc-dev/plugin-sdk-go v1.23.0
 )
 
