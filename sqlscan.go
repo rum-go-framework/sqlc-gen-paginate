@@ -133,10 +133,36 @@ func topLevelClause(text string) (string, bool, error) {
 	}
 }
 
-func startsWithCTE(text string) bool {
+func splitWith(text string) (with, body string, err error) {
 	scanner := sqlScanner{text: text}
 	token, err := scanner.next()
-	return err == nil && token.kind == tokenWord && isKeyword(text[token.start:token.end], "WITH")
+	if err != nil {
+		return "", "", err
+	}
+	if token.kind != tokenWord || !isKeyword(text[token.start:token.end], "WITH") {
+		return "", text, nil
+	}
+
+	var depth int
+	for {
+		token, err := scanner.next()
+		if err != nil {
+			return "", "", err
+		}
+		switch token.kind {
+		case tokenEnd:
+			return "", "", fmt.Errorf("base query WITH clause has no SELECT, VALUES, or TABLE body")
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case tokenWord:
+			word := text[token.start:token.end]
+			if depth == 0 && (isKeyword(word, "SELECT") || isKeyword(word, "VALUES") || isKeyword(word, "TABLE")) {
+				return strings.TrimSpace(text[:token.start]), text[token.start:], nil
+			}
+		}
+	}
 }
 
 func isKeyword(word, keyword string) bool {

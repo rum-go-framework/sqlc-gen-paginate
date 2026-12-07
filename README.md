@@ -237,12 +237,13 @@ PostgreSQL can flatten a simple wrapped query and use the index for the
 tuple comparison and ordering. The same index supports both directions
 because the sort column and tie-breaker change direction together.
 
+A leading `WITH` clause is moved in front of the pagination wrapper because
+sqlc cannot resolve CTEs declared inside a subquery.
+
 ## Limitations
 
 - Nullable sort columns and tie-breakers are rejected because a comparison
   involving NULL can skip rows.
-- A base query starting with `WITH` is rejected: sqlc cannot resolve a CTE
-  inside the wrapping subquery. Write the CTE as a subquery in `FROM`.
 - Array columns cannot be sort columns or tie-breakers.
 - Single-column queries are rejected because sqlc returns a scalar and the
   dispatcher needs a row with named fields.
@@ -268,7 +269,6 @@ with an annotated query include its sqlc query name.
 | `pagination requires a :many query` | The annotated query uses another sqlc command. |
 | `pagination requires at least two result columns` | The result has fewer than two columns. |
 | `missing tie-breaker after by` | The annotation ends with `by`. |
-| `base query starts with WITH` | The base query uses a CTE. |
 | `column … is an array` | A sort column or tie-breaker is an array. |
 | `empty paginate field list` | The annotation is empty. |
 | `duplicate paginate field` | A sort name appears more than once in the annotation. |

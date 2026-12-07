@@ -108,6 +108,45 @@ func TestAssignParamNames(t *testing.T) {
 	}
 }
 
+func TestSplitWith(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		with string
+		body string
+	}{
+		{name: "no with", body: "SELECT id, v FROM w"},
+		{name: "single cte", with: "WITH c AS (SELECT id, v FROM w)", body: "SELECT id, v FROM c"},
+		{name: "recursive", with: "WITH RECURSIVE c AS (SELECT id FROM w UNION ALL SELECT id + 1 FROM c WHERE id < 10)", body: "SELECT id FROM c"},
+		{name: "two ctes", with: "WITH a AS (SELECT id FROM w), b AS (SELECT id FROM a)", body: "TABLE b"},
+		{name: "column list", with: "WITH c(a, b) AS (SELECT id, v FROM w)", body: "SELECT a, b FROM c"},
+		{name: "materialized", with: "WITH c AS MATERIALIZED (SELECT id, v FROM w)", body: "SELECT id, v FROM c"},
+		{name: "not materialized", with: "WITH c AS NOT MATERIALIZED (SELECT id FROM w)", body: "SELECT id FROM c"},
+		{name: "search", with: "WITH RECURSIVE c AS (SELECT id FROM w UNION ALL SELECT id + 1 FROM c WHERE id < 10) SEARCH DEPTH FIRST BY id SET seq", body: "SELECT id FROM c"},
+		{name: "cycle", with: "WITH RECURSIVE c AS (SELECT id FROM w UNION ALL SELECT id + 1 FROM c WHERE id < 10) CYCLE id SET is_cycle USING path", body: "SELECT id FROM c"},
+		{name: "lowercase", with: "with c as (select id, v from w)", body: "values ((select max(v) from c))"},
+		{name: "inner order and limit", with: "WITH c AS (SELECT id, v FROM w ORDER BY id LIMIT 10)", body: "SELECT id, v FROM c"},
+		{name: "comments", with: "-- initial comment\nWITH c AS (SELECT id FROM w) -- SELECT", body: "TABLE c"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			input := tt.body
+			if tt.with != "" {
+				input = tt.with + "\n  " + tt.body
+			}
+			with, body, err := splitWith(input)
+			if err != nil || with != tt.with || body != tt.body {
+				t.Fatalf("splitWith() = %q, %q, %v, want %q, %q, nil", with, body, err, tt.with, tt.body)
+			}
+		})
+	}
+
+	t.Run("missing body", func(t *testing.T) {
+		_, _, err := splitWith("WITH c AS (SELECT id FROM w)")
+		if err == nil || !strings.Contains(err.Error(), "no SELECT, VALUES, or TABLE body") {
+			t.Fatalf("splitWith() error = %v, want a missing body error", err)
+		}
+	})
+}
+
 func TestTopLevelClause(t *testing.T) {
 	for _, tt := range []struct {
 		name    string
