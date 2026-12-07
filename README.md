@@ -241,6 +241,9 @@ because the sort column and tie-breaker change direction together.
 
 - Nullable sort columns and tie-breakers are rejected because a comparison
   involving NULL can skip rows.
+- A base query starting with `WITH` is rejected: sqlc cannot resolve a CTE
+  inside the wrapping subquery. Write the CTE as a subquery in `FROM`.
+- Array columns cannot be sort columns or tie-breakers.
 - Single-column queries are rejected because sqlc returns a scalar and the
   dispatcher needs a row with named fields.
 - Wrapping a `GROUP BY` or `UNION` keeps the pagination correct, but the
@@ -264,6 +267,9 @@ with an annotated query include its sqlc query name.
 | `multiple paginate comments` | A query has more than one `paginate:` comment. |
 | `pagination requires a :many query` | The annotated query uses another sqlc command. |
 | `pagination requires at least two result columns` | The result has fewer than two columns. |
+| `missing tie-breaker after by` | The annotation ends with `by`. |
+| `base query starts with WITH` | The base query uses a CTE. |
+| `column … is an array` | A sort column or tie-breaker is an array. |
 | `empty paginate field list` | The annotation is empty. |
 | `duplicate paginate field` | A sort name appears more than once in the annotation. |
 | `invalid column name` | A sort name or tie-breaker is outside the supported identifier syntax. |

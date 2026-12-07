@@ -117,7 +117,7 @@ func findAnnotation(comments []string) (string, bool, error) {
 	return annotation, found, nil
 }
 
-var tieBreakerSeparator = regexp.MustCompile(`\s+by\s+`)
+var tieBreakerSeparator = regexp.MustCompile(`\s+by(\s+|$)`)
 
 func buildPaginationQuery(query *plugin.Query, annotation string) (paginationQuery, error) {
 	if query.GetCmd() != ":many" {
@@ -134,6 +134,9 @@ func buildPaginationQuery(query *plugin.Query, annotation string) (paginationQue
 	fieldList, tieName := annotation, "id"
 	if split := tieBreakerSeparator.FindStringIndex(annotation); split != nil {
 		fieldList, tieName = annotation[:split[0]], annotation[split[1]:]
+		if tieName == "" {
+			return paginationQuery{}, errors.New("missing tie-breaker after by")
+		}
 	}
 	model := paginationQuery{name: query.GetName()}
 	seen := make(map[string]bool)
@@ -155,6 +158,10 @@ func buildPaginationQuery(query *plugin.Query, annotation string) (paginationQue
 	}
 	model.tieBreaker = tieBreaker
 
+	// sqlc cannot resolve a CTE once the query is wrapped in a subquery.
+	if startsWithCTE(query.GetText()) {
+		return paginationQuery{}, errors.New("base query starts with WITH: move the CTE into a subquery in FROM")
+	}
 	clause, found, err := topLevelClause(query.GetText())
 	if err != nil {
 		return paginationQuery{}, err
@@ -204,6 +211,9 @@ func resolveField(columns []*plugin.Column, name string) (paginationField, error
 	}
 	if match == nil {
 		return paginationField{}, fmt.Errorf("unknown column %q", name)
+	}
+	if match.GetIsArray() {
+		return paginationField{}, fmt.Errorf("column %q is an array", name)
 	}
 	if !match.GetNotNull() {
 		return paginationField{}, fmt.Errorf("column %q is nullable", name)

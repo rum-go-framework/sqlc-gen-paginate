@@ -133,6 +133,12 @@ func topLevelClause(text string) (string, bool, error) {
 	}
 }
 
+func startsWithCTE(text string) bool {
+	scanner := sqlScanner{text: text}
+	token, err := scanner.next()
+	return err == nil && token.kind == tokenWord && isKeyword(text[token.start:token.end], "WITH")
+}
+
 func isKeyword(word, keyword string) bool {
 	return len(word) == len(keyword) && strings.EqualFold(word, keyword)
 }
