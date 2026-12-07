@@ -38,6 +38,39 @@ return at least two columns. Leave top-level `ORDER BY`, `LIMIT`, `OFFSET`,
 and `FETCH` to the generated queries. The plugin reserves the `page_` prefix
 for its own parameters.
 
+## Optional filters
+
+Paginated listings often have optional filters ("all shops" or "shop 5").
+In sqlc this needs two things, and missing either one fails silently.
+
+```sql
+-- name: ListProducts :many
+-- paginate: price, name
+SELECT * FROM products
+WHERE sqlc.narg(shop_id)::bigint IS NULL OR shop_id = sqlc.narg(shop_id);
+```
+
+- `sqlc.narg` makes the Go parameter nullable (`pgtype.Int8`), so the caller
+  can pass `{Valid: false}` for "no filter". `@shop_id` is shorthand for
+  `sqlc.arg(shop_id)`, not `sqlc.narg`: sqlc then infers nullability from
+  the compared column, and against a `NOT NULL` column the parameter is a
+  plain `int64` that can never be NULL. Passing `0` filters on `shop_id = 0`.
+- `IS NULL OR …` is what turns NULL into "no filter". With `sqlc.narg` alone,
+  `shop_id = NULL` is never true and the query returns no rows.
+
+| Base query | Go parameter | NULL means |
+| --- | --- | --- |
+| `shop_id = @shop_id` | `int64` | cannot be passed |
+| `shop_id = sqlc.narg(shop_id)` | `pgtype.Int8` | no rows |
+| `sqlc.narg(shop_id)::bigint IS NULL OR shop_id = sqlc.narg(shop_id)` | `pgtype.Int8` | no filter |
+
+The generated variants keep the nullability sqlc chose for the base query,
+so `<Query>CountParams` and every variant take the same parameter types.
+Indexes still apply: with the parameter value known, Postgres drops the
+`IS NULL` branch and seeks the `(shop_id, price, id)` index, also for a
+prepared statement executed repeatedly. Should a generic plan ever scan the
+whole table, `SET plan_cache_mode = force_custom_plan` restores it.
+
 ## Generate in two passes
 
 Put these configs beside `schema.sql` and the `queries/` directory. Both
